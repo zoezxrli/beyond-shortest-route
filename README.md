@@ -2,6 +2,25 @@
 
 An interactive concept prototype connecting frontline waste-picker reporting with biweekly municipal decision support in Bogotá, Colombia.
 
+## Final prototype: one Tuesday morning
+
+The waste-picker entry now opens on Ana's morning plan in Los Mártires. The question it answers is the one Ana faces before she leaves with her cart: does her usual route still make sense today?
+
+1. **Morning briefing.** Ana's usual Tuesday route, followed by what changed overnight. Every update carries its source: a city or collection-operator notice (non-recyclable truck 20 minutes early near Calle 19), a community decision (residents' 8:00 to 9:00 handover), an AI estimate built from building-use records, past collections and a move notice (extra office paper; a restaurant closed for renovation), and a private confirmation from a caretaker Ana already works with.
+2. **Caretaker link.** A one-screen page where the office caretaker marks material as ready, held for Ana until 10:00. Only Ana receives it. Until he confirms, the AI estimate is shown as "not confirmed" and is not used for routing.
+3. **Two routes on real OSM street paths.** Route A gets her to ECA La Amistad early and alone. Route B honours the residential handover and the office pickup and ends at a paper buyer, but the load exceeds one cart.
+4. **Pack and hand off.** Cart load against capacity, a choice of who hears about the extra load (one colleague or her association, nobody else), what to bring, and the destination: whether the buyer accepts that grade of paper, its hours, and its quoted price.
+5. **After leaving.** New offers wait quietly in an inbox; only changes to a stop she chose trigger an alert.
+
+| Morning-plan element | Status |
+|---|---|
+| Street paths for both routes | OSM pedestrian network (existing `pairwise_paths.json`) |
+| ECA La Amistad | UAESP 2023 public inventory record, hours not field-verified |
+| Stops, messages, quantities, times, buyer and price | Simulated for one Tuesday |
+| AI estimates | Scripted, not a trained model |
+
+The reporting flow and the decision dashboard below remain available.
+
 ## Project idea
 
 Ruta Justa separates the product into two connected interfaces:

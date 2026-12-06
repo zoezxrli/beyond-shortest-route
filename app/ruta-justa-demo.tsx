@@ -9,7 +9,6 @@ import {
   Check,
   CheckCircle2,
   ChevronRight,
-  CircleAlert,
   Clock3,
   EyeOff,
   FileText,
@@ -32,6 +31,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { LayerGroup as LeafletLayerGroup, Map as LeafletMap, Polyline as LeafletPolyline } from "leaflet";
 import { analyzeDraft, categoryCopy } from "../lib/demo-ai";
+import { MorningContext, MorningPlan } from "./morning-plan";
 import type { AiDraft, ContributorType, PlanRecord, ReportCategory, ReportRecord } from "../lib/types";
 
 type View = "worker" | "dashboard";
@@ -55,7 +55,7 @@ const categories: Array<{ id: ReportCategory; icon: typeof Warehouse }> = [
 ];
 
 const roleOptions: Array<{ id: ContributorType; icon: typeof Route; en: { label: string; description: string }; es: { label: string; description: string } }> = [
-  { id: "reciclador", icon: Route, en: { label: "Waste worker", description: "Route, ECA and field reports" }, es: { label: "Reciclador/a", description: "Ruta, ECA y reportes de campo" } },
+  { id: "reciclador", icon: Route, en: { label: "Waste worker", description: "Morning plan, route and field reports" }, es: { label: "Reciclador/a", description: "Plan de la mañana, ruta y reportes" } },
   { id: "organization", icon: Users, en: { label: "Organization", description: "Coordinate and track team reports" }, es: { label: "Organización", description: "Coordina y revisa reportes del equipo" } },
   { id: "volunteer", icon: Sparkles, en: { label: "Volunteer", description: "Quick photo-guided reporting" }, es: { label: "Voluntario/a", description: "Reportes rápidos con fotos y guía" } },
 ];
@@ -400,6 +400,7 @@ function WorkerApp({ selectedRole, onRoleChange, onOpenDashboard, onSubmitted }:
   const [submittedId, setSubmittedId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [morningClock, setMorningClock] = useState("7:01");
   const inputRef = useRef<HTMLInputElement>(null);
   const copy = workerText[language];
   const roleDetails = roleOptions.find((role) => role.id === selectedRole) ?? null;
@@ -489,6 +490,8 @@ function WorkerApp({ selectedRole, onRoleChange, onOpenDashboard, onSubmitted }:
   return (
     <section className="worker-stage">
       <div className="worker-context">
+        {selectedRole === "reciclador" && step === "home" ? <MorningContext language={language} /> : (
+          <>
         <span className="eyebrow">Frontline reporting</span>
         <h1>One reporting system, three ways in.</h1>
         <p>Workers, organizations and volunteers enter through role-specific home screens, while every verified report reaches the same planning system.</p>
@@ -498,11 +501,13 @@ function WorkerApp({ selectedRole, onRoleChange, onOpenDashboard, onSubmitted }:
           <div><span>3</span><p><strong>Join one shared queue</strong><small>Urgent alert now; planning review every 14 days</small></p></div>
         </div>
         <button className="secondary-button desktop-only" type="button" onClick={onOpenDashboard}>Open decision dashboard <ArrowRight size={16} /></button>
+          </>
+        )}
       </div>
 
       <div className="phone-frame" aria-label="Worker mobile application">
         <div className="phone-screen">
-          <div className="phone-status"><span>8:42</span><div className="language-toggle" role="group" aria-label="Language"><button type="button" className={language === "es" ? "active" : ""} onClick={() => setLanguage("es")}>ES</button><button type="button" className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")}>EN</button></div></div>
+          <div className="phone-status"><span>{selectedRole === "reciclador" && step === "home" ? morningClock : "8:42"}</span><div className="language-toggle" role="group" aria-label="Language"><button type="button" className={language === "es" ? "active" : ""} onClick={() => setLanguage("es")}>ES</button><button type="button" className={language === "en" ? "active" : ""} onClick={() => setLanguage("en")}>EN</button></div></div>
           <input ref={inputRef} hidden type="file" accept="image/*" onChange={(event) => setPhoto(event.target.files?.[0] ?? null)} />
 
           {step === "role" && (
@@ -525,20 +530,7 @@ function WorkerApp({ selectedRole, onRoleChange, onOpenDashboard, onSubmitted }:
           )}
 
           {step === "home" && selectedRole === "reciclador" && (
-            <div className="phone-view">
-              <div className="mobile-header"><div><span>{copy.tuesdayRoute}</span><h2>{copy.greeting}</h2></div><span className="status-pill success">{copy.ecaOpen}</span></div>
-              <div className="mobile-content">
-                <article className="route-card">
-                  <div className="card-heading"><div><span>{copy.today}</span><h3>{copy.routeName}</h3></div><span className="status-pill success">{copy.onSchedule}</span></div>
-                  <p>{copy.collectionSummary}</p>
-                  <div className="mini-route"><span>S</span><i></i><span>C</span><i></i><span className="eca-node">E</span></div>
-                </article>
-                <article className="notice-card"><CircleAlert size={18} /><div><strong>{copy.scheduleNotice}</strong><p>{copy.noticeText}</p></div></article>
-                <button className="primary-button full" type="button" onClick={() => startReport()}><Upload size={17} /> {copy.reportRouteIssue}</button>
-                <button className="text-button full" type="button" onClick={() => setStep("submitted")}><MessageSquareText size={16} /> {copy.viewUpdates}</button>
-                <button className="role-switch-link" type="button" onClick={switchRole}>{copy.switchWorker}</button>
-              </div>
-            </div>
+            <MorningPlan language={language} onReport={() => startReport()} onClock={setMorningClock} />
           )}
 
           {step === "home" && selectedRole === "organization" && (
